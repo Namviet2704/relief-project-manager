@@ -49,7 +49,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>hu.bme.reliefmanager.App</mainClass>
+                            <mainClass>reliefmanager.App</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

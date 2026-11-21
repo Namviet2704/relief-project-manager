@@ -1,4 +1,4 @@
-package hu.bme.reliefmanager;
+package reliefmanager;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;
