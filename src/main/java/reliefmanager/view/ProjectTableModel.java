@@ -67,4 +67,9 @@ public class ProjectTableModel extends AbstractTableModel {
             default -> throw new IllegalArgumentException("Unknown column " + column);
         };
     }
+
+    /** Row index of a project in the model, or -1 if it is not in the table. */
+    public int indexOf(Project project) {
+        return projects.indexOf(project);
+    }
 }

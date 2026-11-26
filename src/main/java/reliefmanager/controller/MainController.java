@@ -2,8 +2,10 @@ package reliefmanager.controller;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 
+import reliefmanager.model.Project;
 import reliefmanager.model.ReliefData;
 import reliefmanager.persistence.DataStore;
 import reliefmanager.service.ProjectService;
@@ -95,6 +97,18 @@ public class MainController {
         if (confirmDiscardChanges()) {
             view.dispose();
         }
+    }
+
+    // ---------- Map ----------
+
+    /** A marker was clicked: select the project in the table. */
+    public void projectClickedOnMap(Project project) {
+        view.selectProject(project);
+    }
+
+    /** An empty spot was clicked. For now, show the coordinates; step 10 opens the new project form here. */
+    public void emptySpotClickedOnMap(double latitude, double longitude) {
+        view.setStatus(String.format(Locale.ROOT, "Clicked at latitude %.4f, longitude %.4f", latitude, longitude));
     }
 
     // ---------- Helpers ----------

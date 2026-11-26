@@ -21,14 +21,13 @@ import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import reliefmanager.controller.MainController;
 import reliefmanager.model.Project;
 import reliefmanager.service.ProjectService;
 
-/** The main window: menu bar, project table, map area and status bar. */
+/** The main window: menu bar, project table, map and status bar. */
 public class MainFrame extends JFrame {
 
     /** The user's answer when asked about unsaved changes. */
@@ -38,6 +37,7 @@ public class MainFrame extends JFrame {
     private final MainController controller;
     private final ProjectTableModel tableModel = new ProjectTableModel();
     private final JTable table = new JTable(tableModel);
+    private final MapPanel mapPanel;
     private final JLabel statusBar = new JLabel(" ");
     private final JFileChooser fileChooser = new JFileChooser();
 
@@ -46,7 +46,6 @@ public class MainFrame extends JFrame {
         this.service = service;
         this.controller = controller;
 
-        // Closing the window goes through the controller, so it can ask about unsaved changes
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
@@ -56,27 +55,35 @@ public class MainFrame extends JFrame {
         });
 
         fileChooser.setFileFilter(new FileNameExtensionFilter("Relief data files (*.relief)", "relief"));
-
         setJMenuBar(createMenuBar());
+
+        // Map
+        mapPanel = new MapPanel(service);
+        mapPanel.setOnProjectClicked(controller::projectClickedOnMap);
+        mapPanel.setOnEmptySpotClicked(controller::emptySpotClickedOnMap);
 
         // Project table
         table.setAutoCreateRowSorter(true);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setRowHeight(24);
         table.getColumnModel().getColumn(4).setCellRenderer(new ProgressRenderer());
+        // When a row is selected, highlight the same project on the map
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mapPanel.setSelectedProject(getSelectedProject().orElse(null));
+            }
+        });
 
-        // Placeholder for the map (step 9)
-        JLabel mapPlaceholder = new JLabel("The map will appear here", SwingConstants.CENTER);
-
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(table), mapPlaceholder);
-        split.setResizeWeight(0.55);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(table), mapPanel);
+        split.setResizeWeight(0.45);
+        split.setDividerLocation(540);
 
         statusBar.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
 
         add(split, BorderLayout.CENTER);
         add(statusBar, BorderLayout.SOUTH);
 
-        setSize(1200, 700);
+        setSize(1300, 750);
         setLocationRelativeTo(null);
         refresh();
     }
@@ -127,9 +134,11 @@ public class MainFrame extends JFrame {
 
     // ---------- Called by the controller ----------
 
-    /** Reloads the table from the service and updates the status bar. */
+    /** Reloads the table and the map from the service and updates the status bar. */
     public void refresh() {
         tableModel.setProjects(service.getProjects());
+        mapPanel.setSelectedProject(null);
+        mapPanel.repaint();
         setStatus(service.getProjects().size() + " projects, "
                 + service.getTeams().size() + " volunteer teams");
     }
@@ -144,6 +153,17 @@ public class MainFrame extends JFrame {
             return Optional.empty();
         }
         return Optional.of(tableModel.getProjectAt(table.convertRowIndexToModel(viewRow)));
+    }
+
+    /** Selects the project's row in the table and scrolls to it. */
+    public void selectProject(Project project) {
+        int modelRow = tableModel.indexOf(project);
+        if (modelRow < 0) {
+            return;
+        }
+        int viewRow = table.convertRowIndexToView(modelRow);
+        table.setRowSelectionInterval(viewRow, viewRow);
+        table.scrollRectToVisible(table.getCellRect(viewRow, 0, true));
     }
 
     public Optional<Path> chooseFileToOpen() {
