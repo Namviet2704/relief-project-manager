@@ -37,14 +37,14 @@ public class Need implements Serializable {
         return receivedQuantity;
     }
 
-    public void addReceived(int amount) {
+    void addReceived(int amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Amount must be positive");
         }
-        receivedQuantity += amount;
+        receivedQuantity = Math.addExact(receivedQuantity, amount);
     }
 
-    public void removeReceived(int amount) {
+    void removeReceived(int amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Amount must be positive");
         }

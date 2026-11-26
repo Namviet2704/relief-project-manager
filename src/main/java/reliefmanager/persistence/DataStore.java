@@ -6,8 +6,10 @@ import java.io.IOException;
 import java.io.InvalidClassException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
 import reliefmanager.model.ReliefData;
@@ -19,9 +21,15 @@ public class DataStore {
     public void save(ReliefData data, Path file) throws IOException {
         Objects.requireNonNull(data, "Data must not be null");
         Objects.requireNonNull(file, "File must not be null");
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
         try (ObjectOutputStream out = new ObjectOutputStream(
-                new BufferedOutputStream(Files.newOutputStream(file)))) {
+                new BufferedOutputStream(Files.newOutputStream(temp)))) {
             out.writeObject(data);
+        }
+        try {
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

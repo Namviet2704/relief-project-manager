@@ -103,6 +103,29 @@ public class ProjectService {
         data.getTeams().remove(team);
     }
 
+        /** Changes a team's data. The new name must not be used by another team. */
+    public void updateTeam(VolunteerTeam team, String name, String contactPerson, String contactDetails) {
+        Objects.requireNonNull(team, "Team must not be null");
+        Objects.requireNonNull(name, "Name must not be null");
+        if (isTeamNameTaken(name, team)) {
+            throw new IllegalArgumentException("A team with this name already exists: " + name.trim());
+        }
+        team.setName(name);
+        team.setContactPerson(contactPerson);
+        team.setContactDetails(contactDetails);
+    }
+
+    /** Records a donation, checking that both the project and the team belong to this data. */
+    public void recordDonation(Project project, Donation donation) {
+        if (!data.getProjects().contains(project)) {
+            throw new IllegalArgumentException("Unknown project: " + project);
+        }
+        if (!data.getTeams().contains(donation.getTeam())) {
+            throw new IllegalArgumentException("Unknown volunteer team: " + donation.getTeam());
+        }
+        project.recordDonation(donation);
+    }
+
     /** All donations of a team, grouped by project. */
     public Map<Project, List<Donation>> getContributions(VolunteerTeam team) {
         Map<Project, List<Donation>> result = new LinkedHashMap<>();
@@ -118,10 +141,10 @@ public class ProjectService {
     }
 
     /** Total quantity a team has donated per item category, across all projects. */
-    public Map<ItemCategory, Integer> getTotalsByCategory(VolunteerTeam team) {
-        Map<ItemCategory, Integer> totals = new LinkedHashMap<>();
+    public Map<String, Integer> getTotalsByCategory(VolunteerTeam team) {
+        Map<String, Integer> totals = new LinkedHashMap<>();
         getContributions(team).values().forEach(list ->
-                list.forEach(d -> totals.merge(d.getCategory(), d.getQuantity(), Integer::sum)));
+                list.forEach(d -> totals.merge(d.getCategory().toString(), d.getQuantity(), Integer::sum)));
         return totals;
     }
 }

@@ -96,7 +96,7 @@ class ProjectServiceTest {
         Map<Project, List<Donation>> contributions = service.getContributions(team);
         assertEquals(2, contributions.size());
 
-        Map<ItemCategory, Integer> totals = service.getTotalsByCategory(team);
-        assertEquals(50, totals.get(new ItemCategory("Water", "bottles")));
+        Map<String, Integer> totals = service.getTotalsByCategory(team);
+        assertEquals(50, totals.get("Water (bottles)"));
     }
 }
