@@ -12,6 +12,9 @@ import reliefmanager.service.ProjectService;
 import reliefmanager.view.MainFrame;
 import reliefmanager.model.Location;
 import reliefmanager.view.ProjectDialog.ProjectInput;
+import reliefmanager.model.Donation;
+import reliefmanager.model.ItemCategory;
+import reliefmanager.view.DonationDialog.DonationInput;
 
 /** Handles the user's actions from the main window and connects the view with the services. */
 public class MainController {
@@ -187,6 +190,64 @@ public class MainController {
         }
         return view.confirm("This location is outside the map area, so the project will not appear on the map.\n"
                 + "Do you want to save it anyway?");
+    }
+
+        // ---------- Item needs ----------
+
+    public void openItemNeeds() {
+        Optional<Project> selected = selectedProjectOrWarn();
+        if (selected.isEmpty()) {
+            return;
+        }
+        Project project = selected.get();
+        view.showNeedsDialog(project);
+        view.selectProject(project);   // keep the project selected after the dialog closes
+    }
+
+    /** Called by the needs dialog. Throws IllegalArgumentException with a readable message if the input is invalid. */
+    public void addCategory(Project project, String name, String unit, int requiredQuantity) {
+        project.addCategory(new ItemCategory(name, unit), requiredQuantity);
+        markChanged();
+    }
+
+    public void changeRequiredQuantity(Project project, ItemCategory category, int requiredQuantity) {
+        project.setRequiredQuantity(category, requiredQuantity);
+        markChanged();
+    }
+
+    public void removeCategory(Project project, ItemCategory category) {
+        project.removeCategory(category);
+        markChanged();
+    }
+
+    // ---------- Donations ----------
+
+    public void recordDonation() {
+        Optional<Project> selected = selectedProjectOrWarn();
+        if (selected.isEmpty()) {
+            return;
+        }
+        Project project = selected.get();
+        if (project.getCategories().isEmpty()) {
+            view.showInfo("This project has no item categories yet.\n"
+                    + "Add them first with Project → Item needs.");
+            return;
+        }
+        if (service.getTeams().isEmpty()) {
+            view.showInfo("There are no volunteer teams yet.\n"
+                    + "Add one first with Teams → Manage teams.");
+            return;
+        }
+        Optional<DonationInput> input = view.showDonationDialog(project, service.getTeams());
+        if (input.isEmpty()) {
+            return;
+        }
+        DonationInput in = input.get();
+        service.recordDonation(project, new Donation(in.team(), in.category(), in.quantity(), in.date()));
+        markChanged();
+        view.selectProject(project);
+        view.setStatus(String.format("Recorded %d %s of %s from %s",
+                in.quantity(), in.category().getUnit(), in.category().getName(), in.team().getName()));
     }
 
     // ---------- Helpers ----------

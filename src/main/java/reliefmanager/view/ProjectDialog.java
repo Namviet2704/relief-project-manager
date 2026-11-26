@@ -76,7 +76,7 @@ public class ProjectDialog extends JDialog {
     }
 
     /** Puts a label in column 0 and a field in column 1 of the given row. */
-    private static void addRow(JPanel form, int row, String label, JComponent field) {
+    static void addRow(JPanel form, int row, String label, JComponent field) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = row;
         c.insets = new Insets(4, 4, 4, 4);

@@ -6,6 +6,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 import javax.swing.BorderFactory;
@@ -25,6 +26,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import reliefmanager.controller.MainController;
 import reliefmanager.model.Project;
+import reliefmanager.model.VolunteerTeam;
 import reliefmanager.service.ProjectService;
 
 /** The main window: menu bar, project table, map and status bar. */
@@ -104,10 +106,10 @@ public class MainFrame extends JFrame {
         item(project, "Edit project...", 0).addActionListener(e -> controller.editProject());
         item(project, "Delete project", 0).addActionListener(e -> controller.deleteProject());
         project.addSeparator();
-        item(project, "Item needs...", 0);
+        item(project, "Item needs...", 0).addActionListener(e -> controller.openItemNeeds());
 
         JMenu donation = new JMenu("Donation");
-        item(donation, "Record donation...", 0);
+        item(donation, "Record donation...", 0).addActionListener(e -> controller.recordDonation());
 
         JMenu teams = new JMenu("Teams");
         item(teams, "Manage teams...", 0);
@@ -215,5 +217,13 @@ public class MainFrame extends JFrame {
 
     public boolean isOnMap(double latitude, double longitude) {
         return mapPanel.isOnMap(latitude, longitude);
+    }
+
+    public void showNeedsDialog(Project project) {
+        new NeedsDialog(this, project, controller).setVisible(true);
+    }
+
+    public Optional<DonationDialog.DonationInput> showDonationDialog(Project project, List<VolunteerTeam> teams) {
+        return DonationDialog.show(this, project, teams);
     }
 }
