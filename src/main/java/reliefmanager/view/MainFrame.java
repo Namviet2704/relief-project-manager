@@ -100,9 +100,9 @@ public class MainFrame extends JFrame {
         item(file, "Exit", 0).addActionListener(e -> controller.exit());
 
         JMenu project = new JMenu("Project");
-        item(project, "New project...", 0);
-        item(project, "Edit project...", 0);
-        item(project, "Delete project", 0);
+        item(project, "New project...", 0).addActionListener(e -> controller.newProject());
+        item(project, "Edit project...", 0).addActionListener(e -> controller.editProject());
+        item(project, "Delete project", 0).addActionListener(e -> controller.deleteProject());
         project.addSeparator();
         item(project, "Item needs...", 0);
 
@@ -193,5 +193,27 @@ public class MainFrame extends JFrame {
 
     public void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+        public Optional<ProjectDialog.ProjectInput> showNewProjectDialog(Double latitude, Double longitude) {
+        return ProjectDialog.showForNew(this, latitude, longitude);
+    }
+
+    public Optional<ProjectDialog.ProjectInput> showEditProjectDialog(Project project) {
+        return ProjectDialog.showForEdit(this, project);
+    }
+
+    /** Asks a yes/no question. Returns true if the user answered Yes. */
+    public boolean confirm(String message) {
+        return JOptionPane.showConfirmDialog(this, message, "Please confirm",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+    }
+
+    public void showInfo(String message) {
+        JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public boolean isOnMap(double latitude, double longitude) {
+        return mapPanel.isOnMap(latitude, longitude);
     }
 }

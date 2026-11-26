@@ -10,6 +10,8 @@ import reliefmanager.model.ReliefData;
 import reliefmanager.persistence.DataStore;
 import reliefmanager.service.ProjectService;
 import reliefmanager.view.MainFrame;
+import reliefmanager.model.Location;
+import reliefmanager.view.ProjectDialog.ProjectInput;
 
 /** Handles the user's actions from the main window and connects the view with the services. */
 public class MainController {
@@ -106,9 +108,85 @@ public class MainController {
         view.selectProject(project);
     }
 
-    /** An empty spot was clicked. For now, show the coordinates; step 10 opens the new project form here. */
+        /** An empty spot on the map was clicked: create a new project at that location. */
     public void emptySpotClickedOnMap(double latitude, double longitude) {
-        view.setStatus(String.format(Locale.ROOT, "Clicked at latitude %.4f, longitude %.4f", latitude, longitude));
+        createProject(latitude, longitude);
+    }
+
+    // ---------- Projects ----------
+
+    public void newProject() {
+        createProject(null, null);
+    }
+
+    private void createProject(Double latitude, Double longitude) {
+        Optional<ProjectInput> input = view.showNewProjectDialog(latitude, longitude);
+        if (input.isEmpty() || !confirmLocation(input.get().location())) {
+            return;
+        }
+        ProjectInput in = input.get();
+        Project project = new Project(in.name(), in.description(), in.location(),
+                in.disasterType(), in.urgency());
+        service.addProject(project);
+        markChanged();
+        view.selectProject(project);
+        view.setStatus("Added project \"" + project.getName() + "\"");
+    }
+
+    public void editProject() {
+        Optional<Project> selected = selectedProjectOrWarn();
+        if (selected.isEmpty()) {
+            return;
+        }
+        Project project = selected.get();
+        Optional<ProjectInput> input = view.showEditProjectDialog(project);
+        if (input.isEmpty() || !confirmLocation(input.get().location())) {
+            return;
+        }
+        ProjectInput in = input.get();
+        project.setName(in.name());
+        project.setDescription(in.description());
+        project.setLocation(in.location());
+        project.setDisasterType(in.disasterType());
+        project.setUrgency(in.urgency());
+        markChanged();
+        view.selectProject(project);
+        view.setStatus("Updated project \"" + project.getName() + "\"");
+    }
+
+    public void deleteProject() {
+        Optional<Project> selected = selectedProjectOrWarn();
+        if (selected.isEmpty()) {
+            return;
+        }
+        Project project = selected.get();
+        String message = String.format(
+                "Delete \"%s\"?%nIts %d item needs and %d donations will also be deleted.",
+                project.getName(), project.getNeeds().size(), project.getDonations().size());
+        if (!view.confirm(message)) {
+            return;
+        }
+        service.removeProject(project);
+        markChanged();
+        view.setStatus("Deleted project \"" + project.getName() + "\"");
+    }
+
+    /** The selected project, or a hint to select one first. */
+    private Optional<Project> selectedProjectOrWarn() {
+        Optional<Project> selected = view.getSelectedProject();
+        if (selected.isEmpty()) {
+            view.showInfo("Please select a project in the table or on the map first.");
+        }
+        return selected;
+    }
+
+    /** Warns if the location is outside the map. Returns true if it is OK to save. */
+    private boolean confirmLocation(Location location) {
+        if (view.isOnMap(location.latitude(), location.longitude())) {
+            return true;
+        }
+        return view.confirm("This location is outside the map area, so the project will not appear on the map.\n"
+                + "Do you want to save it anyway?");
     }
 
     // ---------- Helpers ----------

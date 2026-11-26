@@ -82,6 +82,11 @@ public class MapPanel extends JPanel {
         repaint();
     }
 
+    /** True if the coordinates are inside the area shown by the map image. */
+    public boolean isOnMap(double latitude, double longitude) {
+        return projection != null && projection.contains(latitude, longitude);
+    }
+
     private static BufferedImage loadImage() {
         URL url = MapPanel.class.getResource(IMAGE_RESOURCE);
         if (url == null) {
