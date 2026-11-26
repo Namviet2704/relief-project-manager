@@ -3,41 +3,64 @@ package reliefmanager.view;
 import java.awt.BorderLayout;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.nio.file.Path;
 import java.util.Optional;
 
 import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
+import reliefmanager.controller.MainController;
 import reliefmanager.model.Project;
 import reliefmanager.service.ProjectService;
 
 /** The main window: menu bar, project table, map area and status bar. */
 public class MainFrame extends JFrame {
 
+    /** The user's answer when asked about unsaved changes. */
+    public enum SaveChoice { SAVE, DISCARD, CANCEL }
+
     private final ProjectService service;
+    private final MainController controller;
     private final ProjectTableModel tableModel = new ProjectTableModel();
     private final JTable table = new JTable(tableModel);
     private final JLabel statusBar = new JLabel(" ");
+    private final JFileChooser fileChooser = new JFileChooser();
 
-    public MainFrame(ProjectService service) {
+    public MainFrame(ProjectService service, MainController controller) {
         super("Relief Project Manager");
         this.service = service;
+        this.controller = controller;
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // Closing the window goes through the controller, so it can ask about unsaved changes
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                controller.exit();
+            }
+        });
+
+        fileChooser.setFileFilter(new FileNameExtensionFilter("Relief data files (*.relief)", "relief"));
+
         setJMenuBar(createMenuBar());
 
         // Project table
-        table.setAutoCreateRowSorter(true);          // click a column header to sort
+        table.setAutoCreateRowSorter(true);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setRowHeight(24);
         table.getColumnModel().getColumn(4).setCellRenderer(new ProgressRenderer());
@@ -54,7 +77,7 @@ public class MainFrame extends JFrame {
         add(statusBar, BorderLayout.SOUTH);
 
         setSize(1200, 700);
-        setLocationRelativeTo(null);   // centre on screen
+        setLocationRelativeTo(null);
         refresh();
     }
 
@@ -62,13 +85,12 @@ public class MainFrame extends JFrame {
         JMenuBar bar = new JMenuBar();
 
         JMenu file = new JMenu("File");
-        item(file, "New", KeyEvent.VK_N);
-        item(file, "Open...", KeyEvent.VK_O);
-        item(file, "Save", KeyEvent.VK_S);
-        item(file, "Save as...", 0);
+        item(file, "New", KeyEvent.VK_N).addActionListener(e -> controller.newFile());
+        item(file, "Open...", KeyEvent.VK_O).addActionListener(e -> controller.openFile());
+        item(file, "Save", KeyEvent.VK_S).addActionListener(e -> controller.saveFile());
+        item(file, "Save as...", 0).addActionListener(e -> controller.saveFileAs());
         file.addSeparator();
-        JMenuItem exit = item(file, "Exit", 0);
-        exit.addActionListener(e -> dispose());
+        item(file, "Exit", 0).addActionListener(e -> controller.exit());
 
         JMenu project = new JMenu("Project");
         item(project, "New project...", 0);
@@ -94,7 +116,6 @@ public class MainFrame extends JFrame {
         return bar;
     }
 
-    /** Creates a menu item, adds it to the menu and gives it a Ctrl+key shortcut if key is not 0. */
     private JMenuItem item(JMenu menu, String text, int key) {
         JMenuItem menuItem = new JMenuItem(text);
         if (key != 0) {
@@ -104,20 +125,53 @@ public class MainFrame extends JFrame {
         return menuItem;
     }
 
+    // ---------- Called by the controller ----------
+
     /** Reloads the table from the service and updates the status bar. */
     public void refresh() {
         tableModel.setProjects(service.getProjects());
-        statusBar.setText(service.getProjects().size() + " projects, "
+        setStatus(service.getProjects().size() + " projects, "
                 + service.getTeams().size() + " volunteer teams");
     }
 
-    /** The project selected in the table, if any. */
+    public void setStatus(String text) {
+        statusBar.setText(text);
+    }
+
     public Optional<Project> getSelectedProject() {
         int viewRow = table.getSelectedRow();
         if (viewRow < 0) {
             return Optional.empty();
         }
-        int modelRow = table.convertRowIndexToModel(viewRow);
-        return Optional.of(tableModel.getProjectAt(modelRow));
+        return Optional.of(tableModel.getProjectAt(table.convertRowIndexToModel(viewRow)));
+    }
+
+    public Optional<Path> chooseFileToOpen() {
+        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            return Optional.of(fileChooser.getSelectedFile().toPath());
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Path> chooseFileToSave() {
+        if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            return Optional.of(fileChooser.getSelectedFile().toPath());
+        }
+        return Optional.empty();
+    }
+
+    public SaveChoice askSaveChanges() {
+        int answer = JOptionPane.showConfirmDialog(this,
+                "You have unsaved changes. Do you want to save them first?",
+                "Unsaved changes", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        return switch (answer) {
+            case JOptionPane.YES_OPTION -> SaveChoice.SAVE;
+            case JOptionPane.NO_OPTION -> SaveChoice.DISCARD;
+            default -> SaveChoice.CANCEL;
+        };
+    }
+
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 }
