@@ -7,4 +7,4 @@ relief projects, their item needs and donations, with a map of all projects.
 - Java 21
 
 ## Run
-Open `src/main/java/hu/bme/reliefmanager/App.java` in VS Code and click **Run**.
+Open `src/main/java/reliefmanager/App.java` in VS Code and click **Run**.
