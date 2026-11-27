@@ -10,7 +10,6 @@ import java.util.Objects;
 
 import reliefmanager.model.DisasterType;
 import reliefmanager.model.Donation;
-import reliefmanager.model.ItemCategory;
 import reliefmanager.model.Project;
 import reliefmanager.model.ReliefData;
 import reliefmanager.model.VolunteerTeam;

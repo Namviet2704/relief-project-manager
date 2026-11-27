@@ -2,7 +2,6 @@ package reliefmanager.model;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Objects;
 
 public class VolunteerTeam implements Serializable {
 

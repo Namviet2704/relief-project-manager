@@ -157,7 +157,7 @@ public class NeedsDialog extends JDialog {
     }
 
     /** Supplies the project's needs to the table. */
-    private static class NeedsTableModel extends AbstractTableModel {
+    static class NeedsTableModel extends AbstractTableModel {
 
         private static final String[] COLUMNS = {"Item", "Unit", "Required", "Received", "Fulfilment", "Missing"};
 

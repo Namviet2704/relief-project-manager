@@ -2,19 +2,19 @@ package reliefmanager.controller;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.Optional;
 
-import reliefmanager.model.Project;
-import reliefmanager.model.ReliefData;
-import reliefmanager.persistence.DataStore;
-import reliefmanager.service.ProjectService;
-import reliefmanager.view.MainFrame;
-import reliefmanager.model.Location;
-import reliefmanager.view.ProjectDialog.ProjectInput;
 import reliefmanager.model.Donation;
 import reliefmanager.model.ItemCategory;
+import reliefmanager.model.Location;
+import reliefmanager.model.Project;
+import reliefmanager.model.ReliefData;
+import reliefmanager.model.VolunteerTeam;
+import reliefmanager.persistence.DataStore;
+import reliefmanager.service.ProjectService;
 import reliefmanager.view.DonationDialog.DonationInput;
+import reliefmanager.view.MainFrame;
+import reliefmanager.view.ProjectDialog.ProjectInput;
 
 /** Handles the user's actions from the main window and connects the view with the services. */
 public class MainController {
@@ -106,9 +106,10 @@ public class MainController {
 
     // ---------- Map ----------
 
-    /** A marker was clicked: select the project in the table. */
+    /** A marker was clicked: select the project in the table and show its details. */
     public void projectClickedOnMap(Project project) {
         view.selectProject(project);
+        view.showProjectDetails(project);
     }
 
         /** An empty spot on the map was clicked: create a new project at that location. */
@@ -290,5 +291,38 @@ public class MainController {
     private static Path withExtension(Path file) {
         String name = file.getFileName().toString();
         return name.toLowerCase().endsWith(EXTENSION) ? file : file.resolveSibling(name + EXTENSION);
+    }
+
+        // ---------- Views ----------
+
+    public void showProjectDetails() {
+        selectedProjectOrWarn().ifPresent(view::showProjectDetails);
+    }
+
+    public void openPriorityList() {
+        view.showPriorityDialog();
+    }
+
+    // ---------- Volunteer teams ----------
+
+    public void openTeams() {
+        view.showTeamsDialog();
+    }
+
+    /** Called by the teams dialog. Throws IllegalArgumentException if the name is empty or already used. */
+    public void addTeam(String name, String contactPerson, String contactDetails) {
+        service.addTeam(new VolunteerTeam(name, contactPerson, contactDetails));
+        markChanged();
+    }
+
+    public void updateTeam(VolunteerTeam team, String name, String contactPerson, String contactDetails) {
+        service.updateTeam(team, name, contactPerson, contactDetails);
+        markChanged();
+    }
+
+    /** Throws IllegalStateException if the team has recorded donations. */
+    public void removeTeam(VolunteerTeam team) {
+        service.removeTeam(team);
+        markChanged();
     }
 }

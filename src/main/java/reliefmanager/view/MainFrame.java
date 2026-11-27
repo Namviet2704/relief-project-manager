@@ -5,6 +5,8 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -76,6 +78,16 @@ public class MainFrame extends JFrame {
             }
         });
 
+        // Double-click a row to see the project's details
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && table.getSelectedRow() >= 0) {
+                    controller.showProjectDetails();
+                }
+            }
+        });
+
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(table), mapPanel);
         split.setResizeWeight(0.45);
         split.setDividerLocation(540);
@@ -112,10 +124,11 @@ public class MainFrame extends JFrame {
         item(donation, "Record donation...", 0).addActionListener(e -> controller.recordDonation());
 
         JMenu teams = new JMenu("Teams");
-        item(teams, "Manage teams...", 0);
+        item(teams, "Manage teams...", 0).addActionListener(e -> controller.openTeams());
 
         JMenu view = new JMenu("View");
-        item(view, "Priority list...", 0);
+        item(view, "Priority list...", 0).addActionListener(e -> controller.openPriorityList());
+        item(view, "Project details...", 0).addActionListener(e -> controller.showProjectDetails());
 
         bar.add(file);
         bar.add(project);
@@ -225,5 +238,17 @@ public class MainFrame extends JFrame {
 
     public Optional<DonationDialog.DonationInput> showDonationDialog(Project project, List<VolunteerTeam> teams) {
         return DonationDialog.show(this, project, teams);
+    }
+
+    public void showTeamsDialog() {
+        new TeamsDialog(this, service, controller).setVisible(true);
+    }
+
+    public void showPriorityDialog() {
+        new PriorityDialog(this, service).setVisible(true);
+    }
+
+    public void showProjectDetails(Project project) {
+        new ProjectDetailsDialog(this, project).setVisible(true);
     }
 }
