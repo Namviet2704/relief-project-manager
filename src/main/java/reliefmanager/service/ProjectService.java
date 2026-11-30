@@ -33,7 +33,6 @@ public class ProjectService {
         return data;
     }
 
-    /** Replaces all data, e.g. after loading a file. */
     public void setData(ReliefData data) {
         this.data = Objects.requireNonNull(data, "Data must not be null");
     }
@@ -102,7 +101,6 @@ public class ProjectService {
         data.getTeams().remove(team);
     }
 
-        /** Changes a team's data. The new name must not be used by another team. */
     public void updateTeam(VolunteerTeam team, String name, String contactPerson, String contactDetails) {
         Objects.requireNonNull(team, "Team must not be null");
         Objects.requireNonNull(name, "Name must not be null");
@@ -114,7 +112,6 @@ public class ProjectService {
         team.setContactDetails(contactDetails);
     }
 
-    /** Records a donation, checking that both the project and the team belong to this data. */
     public void recordDonation(Project project, Donation donation) {
         if (!data.getProjects().contains(project)) {
             throw new IllegalArgumentException("Unknown project: " + project);
@@ -125,7 +122,6 @@ public class ProjectService {
         project.recordDonation(donation);
     }
 
-    /** All donations of a team, grouped by project. */
     public Map<Project, List<Donation>> getContributions(VolunteerTeam team) {
         Map<Project, List<Donation>> result = new LinkedHashMap<>();
         for (Project project : data.getProjects()) {
@@ -139,7 +135,6 @@ public class ProjectService {
         return result;
     }
 
-    /** Total quantity a team has donated per item category, across all projects. */
     public Map<String, Integer> getTotalsByCategory(VolunteerTeam team) {
         Map<String, Integer> totals = new LinkedHashMap<>();
         getContributions(team).values().forEach(list ->

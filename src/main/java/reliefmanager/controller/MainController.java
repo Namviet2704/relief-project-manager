@@ -25,9 +25,7 @@ public class MainController {
     private final DataStore store;
     private MainFrame view;
 
-    /** The file the data was last opened from or saved to; null if not saved yet. */
     private Path currentFile;
-    /** True if the data changed since it was last saved. */
     private boolean unsavedChanges;
 
     public MainController(ProjectService service, DataStore store) {
@@ -66,7 +64,7 @@ public class MainController {
         }
         Optional<Path> chosen = view.chooseFileToOpen();
         if (chosen.isEmpty()) {
-            return;                                  // user cancelled
+            return;
         }
         Path file = chosen.get();
         try {
@@ -81,7 +79,6 @@ public class MainController {
         }
     }
 
-    /** Saves to the current file, or asks for a file name if there is none. Returns true if saved. */
     public boolean saveFile() {
         if (currentFile == null) {
             return saveFileAs();
@@ -89,11 +86,10 @@ public class MainController {
         return writeTo(currentFile);
     }
 
-    /** Asks for a file name and saves there. Returns true if saved. */
     public boolean saveFileAs() {
         Optional<Path> chosen = view.chooseFileToSave();
         if (chosen.isEmpty()) {
-            return false;                            // user cancelled
+            return false;
         }
         return writeTo(withExtension(chosen.get()));
     }
@@ -184,7 +180,6 @@ public class MainController {
         return selected;
     }
 
-    /** Warns if the location is outside the map. Returns true if it is OK to save. */
     private boolean confirmLocation(Location location) {
         if (view.isOnMap(location.latitude(), location.longitude())) {
             return true;
@@ -202,7 +197,7 @@ public class MainController {
         }
         Project project = selected.get();
         view.showNeedsDialog(project);
-        view.selectProject(project);   // keep the project selected after the dialog closes
+        view.selectProject(project);
     }
 
     /** Called by the needs dialog. Throws IllegalArgumentException with a readable message if the input is invalid. */
@@ -282,7 +277,6 @@ public class MainController {
         };
     }
 
-    /** Shows the file name in the window title, with a * if there are unsaved changes. */
     private void updateTitle() {
         String name = currentFile == null ? "Untitled" : currentFile.getFileName().toString();
         view.setTitle((unsavedChanges ? "*" : "") + name + " – Relief Project Manager");
@@ -293,7 +287,7 @@ public class MainController {
         return name.toLowerCase().endsWith(EXTENSION) ? file : file.resolveSibling(name + EXTENSION);
     }
 
-        // ---------- Views ----------
+    // ---------- Views ----------
 
     public void showProjectDetails() {
         selectedProjectOrWarn().ifPresent(view::showProjectDetails);
@@ -320,7 +314,6 @@ public class MainController {
         markChanged();
     }
 
-    /** Throws IllegalStateException if the team has recorded donations. */
     public void removeTeam(VolunteerTeam team) {
         service.removeTeam(team);
         markChanged();

@@ -149,7 +149,6 @@ public class MainFrame extends JFrame {
 
     // ---------- Called by the controller ----------
 
-    /** Reloads the table and the map from the service and updates the status bar. */
     public void refresh() {
         tableModel.setProjects(service.getProjects());
         mapPanel.setSelectedProject(null);

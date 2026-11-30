@@ -92,7 +92,6 @@ public class Project implements Serializable {
 
     // ---------- Item categories and needs ----------
 
-    /** Adds a new item category with its required quantity. Names must be unique (ignoring case). */
     public void addCategory(ItemCategory category, int requiredQuantity) {
         Objects.requireNonNull(category, "Category must not be null");
         if (needs.containsKey(category)) {
@@ -101,7 +100,6 @@ public class Project implements Serializable {
         needs.put(category, new Need(category, requiredQuantity));
     }
 
-    /** Removes a category, its need and all donations made to it. */
     public void removeCategory(ItemCategory category) {
         if (needs.remove(category) == null) {
             throw new IllegalArgumentException("Unknown category: " + category);
@@ -131,14 +129,12 @@ public class Project implements Serializable {
 
     // ---------- Donations ----------
 
-    /** Records a donation and increases the received quantity of its category. */
     public void recordDonation(Donation donation) {
         Objects.requireNonNull(donation, "Donation must not be null");
         getNeed(donation.getCategory()).addReceived(donation.getQuantity());
         donations.add(donation);
     }
 
-    /** Deletes a donation and decreases the received quantity of its category. */
     public void removeDonation(Donation donation) {
         if (!donations.remove(donation)) {
             throw new IllegalArgumentException("Donation does not belong to this project");
@@ -156,7 +152,6 @@ public class Project implements Serializable {
 
     // ---------- Progress ----------
 
-    /** Average fulfilment percentage of all needs; 0 if the project has no needs yet. */
     public double getFulfilmentPercent() {
         return needs.values().stream()
                 .mapToDouble(Need::getFulfilmentPercent)
@@ -164,7 +159,6 @@ public class Project implements Serializable {
                 .orElse(0.0);
     }
 
-    /** The need with the lowest fulfilment percentage, if the project has any needs. */
     public Optional<Need> getMostMissingNeed() {
         return needs.values().stream()
                 .min(Comparator.comparingDouble(Need::getFulfilmentPercent));

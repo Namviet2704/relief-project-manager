@@ -140,7 +140,6 @@ public class ProjectDialog extends JDialog {
         }
     }
 
-    /** Accepts both 47.49 and 47,49 as decimal separators. */
     private static double parseNumber(String text, String field) {
         try {
             return Double.parseDouble(text.trim().replace(',', '.'));
